@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06222e">
+<title>Ember &amp; Tide — The Drowned Atlas · a roguelike deckbuilder</title>
+<meta name="description" content="Chart a drowned archipelago with a deck of ember-spells: branch across a map of reefs, wrecks, markets and shrines, read every enemy intent, draft cards, relics and potions, and face the Mother of Tides. Fully offline.">
+<link rel="stylesheet" href="./css/drowned-atlas.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="sea" width="1280" height="720" aria-hidden="true"></canvas>
+  <div id="ui" aria-label="Ember and Tide, a roguelike deckbuilder. Click a card, then click an enemy to strike it. Press 1 to 9 to pick a card, Enter to end your turn, D to view your deck, Esc to pause."></div>
+  <p id="status" role="status" aria-live="polite"></p>
+</main>
+<noscript><p style="color:#f3e5c3;text-align:center">Ember &amp; Tide needs JavaScript to raise the sails.</p></noscript>
+<script type="module" src="./js/main-boot.js"></script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+/* Ember & Tide — The Drowned Atlas. Parchment cards over a deep-sea chart.
+   Layout is a fixed 1280x720 stage, scaled to fit the window, so every
+   screen (combat, map, shop, reward) is composed exactly as designed. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#03141c;overflow:hidden}
+body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:#f3e5c3;
+  display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;flex:none;transform-origin:center center;
+  border-radius:10px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.65),0 0 0 2px #0d3a4a}
+#sea{position:absolute;inset:0}
+#ui{position:absolute;inset:0}
+#status{position:absolute;left:-9999px}
+h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+
+/* ---------- top bar ---------- */
+.topbar{position:absolute;top:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:18px;
+  padding:0 18px;background:linear-gradient(180deg,rgba(3,20,28,.94),rgba(3,20,28,.78));
+  border-bottom:2px solid rgba(255,209,102,.35);z-index:30;font-size:17px}
+.topbar .brand{font-family:Georgia,serif;font-size:21px;letter-spacing:1px;color:#ffd166;white-space:nowrap}
+.topbar .stat{display:flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}
+.topbar .stat small{color:#9fc6cf;font-weight:500}
+.hpwrap{width:190px}
+.hpbar{height:16px;border:2px solid #7a2d22;border-radius:8px;background:#2a0f0c;overflow:hidden;position:relative}
+.hpfill{height:100%;background:linear-gradient(90deg,#e4572e,#f2a03d);transition:width .45s ease}
+.hptext{position:absolute;inset:0;text-align:center;font-size:12px;line-height:14px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
+.relicrow{display:flex;gap:6px;margin-left:auto}
+.relic{width:36px;height:36px;border-radius:9px;background:radial-gradient(circle at 35% 30%,#1d5a6e,#0a2e3d);
+  border:2px solid #c99b3f;display:flex;align-items:center;justify-content:center;font-size:19px;color:#ffd166;position:relative}
+.potion{width:36px;height:36px;border-radius:50% 50% 46% 46%;border:2px solid #9fc6cf;background:#0a2e3d;
+  display:flex;align-items:center;justify-content:center;font-size:17px}
+.potion.empty{opacity:.28}
+.potion.full{cursor:pointer}.potion.full:hover{transform:scale(1.12)}
+.iconbtn{background:#0a2e3d;border:2px solid #2b6a7d;color:#cfe8ec;border-radius:9px;
+  padding:5px 12px;font-size:15px;font-weight:600}
+.iconbtn:hover{border-color:#ffd166;color:#ffd166}
+
+/* ---------- generic panels & buttons ---------- */
+.panel{background:linear-gradient(165deg,rgba(10,46,61,.96),rgba(5,28,39,.97));
+  border:2px solid rgba(201,155,63,.65);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.bigbtn{background:linear-gradient(180deg,#f2a03d,#d96c26);border:2px solid #ffd166;color:#2a1404;
+  font-size:21px;font-weight:800;padding:13px 38px;border-radius:13px;letter-spacing:.4px;
+  box-shadow:0 6px 0 #7a3a10,0 12px 26px rgba(0,0,0,.45)}
+.bigbtn:hover{filter:brightness(1.1)}.bigbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #7a3a10}
+.ghostbtn{background:rgba(10,46,61,.85);border:2px solid #2b6a7d;color:#cfe8ec;font-size:17px;
+  font-weight:700;padding:11px 26px;border-radius:12px}
+.ghostbtn:hover{border-color:#ffd166;color:#ffd166}
+.screen{position:absolute;inset:52px 0 0 0;z-index:10}
+.screen-title{text-align:center;font-size:40px;color:#ffd166;text-shadow:0 3px 0 #7a3a10,0 6px 22px rgba(0,0,0,.6);letter-spacing:1px}
+.screen-sub{text-align:center;color:#cfe8ec;font-size:18px;margin-top:6px}
+.dim{position:absolute;inset:0;background:rgba(2,12,18,.62);z-index:40;display:flex;align-items:center;justify-content:center}
+
+/* ---------- title ---------- */
+.title-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;z-index:10;padding-top:56px}
+.game-title{font-size:88px;line-height:.98;text-align:center;color:#ffd166;letter-spacing:2px;
+  text-shadow:0 4px 0 #7a3a10,0 10px 34px rgba(0,0,0,.75)}
+.game-title .amp{color:#ff7b54}
+.game-sub{font-size:26px;color:#cfe8ec;letter-spacing:6px;margin-top:10px;text-transform:uppercase}
+.title-blurb{max-width:760px;text-align:center;font-size:19px;line-height:1.5;color:#e8f2f0;margin-top:22px;
+  text-shadow:0 2px 8px #000}
+.title-actions{display:flex;gap:16px;margin-top:30px;align-items:center}
+.seedbox{display:flex;gap:8px;align-items:center;margin-top:20px;color:#9fc6cf;font-size:15px}
+.seedbox input{background:rgba(3,20,28,.85);border:2px solid #2b6a7d;border-radius:9px;color:#ffd166;
+  font-size:16px;padding:8px 12px;width:190px;text-align:center;font-weight:700}
+.howto{margin-top:26px;display:flex;gap:14px}
+.howto div{width:250px;padding:14px 16px;font-size:15px;line-height:1.45;color:#dcefe9}
+.howto b{color:#ffd166;display:block;font-size:17px;margin-bottom:5px}
+
+/* ---------- combat ---------- */
+.arena{position:absolute;left:0;right:0;top:52px;height:408px;z-index:5}
+.fighter{position:absolute;width:230px;text-align:center;transition:transform .18s ease}
+.fighter .art{height:202px;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 14px 14px rgba(0,0,0,.55))}
+.fighter .art svg{max-height:202px;width:184px}
+.fighter .name{font-family:Georgia,serif;font-size:21px;color:#fff;text-shadow:0 2px 6px #000;margin-top:2px}
+.fighter .hpbar{width:196px;margin:5px auto 0}
+.fighter .blockbadge{position:absolute;left:10px;bottom:98px;background:#2b6a7d;border:2px solid #9fc6cf;
+  color:#fff;font-weight:800;border-radius:10px;padding:3px 10px;font-size:17px;z-index:3}
+.statusrow{display:flex;gap:5px;justify-content:center;margin-top:6px;min-height:26px;flex-wrap:wrap}
+.chip{font-size:13.5px;font-weight:700;padding:2px 9px;border-radius:20px;border:1.5px solid}
+.chip.bad{background:rgba(122,45,34,.85);border-color:#ff7b54;color:#ffd9cc}
+.chip.good{background:rgba(20,83,45,.85);border-color:#4ade80;color:#d1fae5}
+.chip.neutral{background:rgba(10,46,61,.9);border-color:#9fc6cf;color:#cfe8ec}
+.intent{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:4;white-space:nowrap;
+  background:linear-gradient(180deg,#5c1a10,#3d1009);border:2px solid #ff7b54;color:#ffe3d6;
+  font-weight:800;font-size:17px;padding:5px 14px;border-radius:22px;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.intent.calm{background:linear-gradient(180deg,#0d3a4a,#082634);border-color:#4cc9c0;color:#d7f5f1}
+.intent.buff{background:linear-gradient(180deg,#3d2a63,#271a42);border-color:#b79ced;color:#ece4ff}
+.fighter.targetable{cursor:pointer}
+.fighter.targetable .art{filter:drop-shadow(0 0 18px rgba(255,123,84,.95)) drop-shadow(0 14px 14px rgba(0,0,0,.55))}
+.fighter.targetable:hover{transform:scale(1.045)}
+.fighter.hit{animation:hitshake .32s ease}
+.fighter.lunge{animation:lunge .4s ease}
+@keyframes hitshake{0%{transform:translateX(0)}25%{transform:translateX(-13px)}55%{transform:translateX(10px)}100%{transform:translateX(0)}}
+@keyframes lunge{0%{transform:translateX(0)}40%{transform:translateX(-46px) scale(1.05)}100%{transform:translateX(0)}}
+.hero-lunge{animation:herolunge .4s ease}
+@keyframes herolunge{0%{transform:translateX(0)}40%{transform:translateX(52px) scale(1.05)}100%{transform:translateX(0)}}
+.floatnum{position:absolute;z-index:60;font-family:Georgia,serif;font-weight:900;font-size:40px;pointer-events:none;
+  text-shadow:0 3px 0 rgba(0,0,0,.55),0 6px 18px rgba(0,0,0,.6);animation:floatup 1.05s ease-out forwards}
+@keyframes floatup{0%{opacity:0;transform:translateY(14px) scale(.7)}18%{opacity:1;transform:translateY(0) scale(1.15)}
+  100%{opacity:0;transform:translateY(-74px) scale(1)}}
+.combat-log{position:absolute;left:16px;top:64px;width:252px;z-index:6;padding:12px 15px;font-size:14.5px;line-height:1.5;color:#dcefe9}
+.combat-log b{color:#ffd166}
+.combat-log div{opacity:.92}.combat-log div:first-child{opacity:1}
+.turnbanner{position:absolute;top:120px;left:0;right:0;text-align:center;z-index:50;pointer-events:none;
+  font-family:Georgia,serif;font-size:54px;color:#ffd166;text-shadow:0 4px 0 #7a3a10,0 10px 30px rgba(0,0,0,.7);
+  animation:banner 1.15s ease forwards}
+@keyframes banner{0%{opacity:0;transform:scale(.8)}20%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0}}
+
+/* hand of cards */
+.handzone{position:absolute;left:0;right:0;bottom:0;height:262px;z-index:20;
+  background:linear-gradient(180deg,transparent,rgba(2,12,18,.72) 34%)}
+.hand{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;justify-content:center}
+.card{width:158px;height:222px;margin:0 -9px;border-radius:13px;position:relative;flex:none;
+  background:linear-gradient(170deg,#f7ead0,#ecd9ae 70%,#e2c98f);color:#33240f;
+  border:3px solid #8a6a2f;box-shadow:0 10px 24px rgba(0,0,0,.55);
+  transform-origin:50% 120%;transition:transform .16s ease,box-shadow .16s ease,margin .16s ease;
+  display:flex;flex-direction:column;padding:9px 10px 8px;text-align:left}
+.card:hover,.card.picked{transform:translateY(-44px) scale(1.14) rotate(0deg)!important;z-index:25;margin:0 8px;
+  box-shadow:0 22px 40px rgba(0,0,0,.65),0 0 0 3px #ffd166}
+.card.unaffordable{filter:grayscale(.55) brightness(.72)}
+.card .cost{position:absolute;top:-13px;left:-13px;width:42px;height:42px;border-radius:50%;z-index:2;
+  background:radial-gradient(circle at 35% 30%,#ffe29a,#f2a03d 65%,#c96a16);border:3px solid #7a3a10;
+  color:#2a1404;font-size:23px;font-weight:900;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 10px rgba(0,0,0,.45)}
+.card .cname{font-family:Georgia,serif;font-size:17px;padding-left:16px;font-weight:700;text-align:center;line-height:1.12;min-height:40px;
+  display:flex;align-items:center;justify-content:center;padding:0 4px}
+.card .ctype{text-align:center;font-size:11.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-top:1px}
+.card.attack .ctype{color:#b23a1d}.card.skill .ctype{color:#0f6a63}.card.power .ctype{color:#5b3a9e}
+.card .cart{height:74px;margin:6px 2px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:46px;color:#fff;text-shadow:0 3px 8px rgba(0,0,0,.5);border:2px solid rgba(51,36,15,.45)}
+.card.attack .cart{background:radial-gradient(circle at 50% 35%,#ff9a5c,#c63d17 75%)}
+.card.skill .cart{background:radial-gradient(circle at 50% 35%,#4cc9c0,#0f6a63 78%)}
+.card.power .cart{background:radial-gradient(circle at 50% 35%,#b79ced,#5b3a9e 78%)}
+.card .ctext{font-size:14.5px;line-height:1.34;text-align:center;flex:1}
+.card .ctext b{color:#8a2d10}
+.card .crarity{text-align:center;font-size:10.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#8a6a2f}
+.card.rare{border-color:#c99b3f;box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 16px rgba(255,209,102,.55)}
+.card .keyhint{position:absolute;bottom:5px;right:8px;font-size:11px;color:#8a6a2f;font-weight:800}
+.energyorb{position:absolute;left:34px;bottom:34px;width:118px;height:118px;border-radius:50%;z-index:22;
+  background:radial-gradient(circle at 36% 30%,#ffe29a,#f2a03d 55%,#b85a10 88%);border:4px solid #7a3a10;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2a1404;
+  box-shadow:0 0 34px rgba(242,160,61,.65),0 12px 26px rgba(0,0,0,.5)}
+.energyorb .enum{font-size:44px;font-weight:900;line-height:1}
+.energyorb .elab{font-size:12px;font-weight:800;letter-spacing:2px}
+.pilebtn{position:absolute;bottom:30px;z-index:22;width:104px;padding:10px 0 8px;border-radius:12px;text-align:center;
+  background:rgba(10,46,61,.92);border:2px solid #2b6a7d;color:#cfe8ec;font-weight:700;font-size:14px}
+.pilebtn .pnum{display:block;font-size:27px;color:#ffd166;line-height:1.05}
+.pilebtn:hover{border-color:#ffd166}
+#drawpile{left:34px;bottom:168px}#discardpile{right:34px;bottom:168px}
+.endturn{position:absolute;right:30px;bottom:44px;z-index:22}
+.endturn button{font-size:22px;padding:16px 30px}
+.promptline{position:absolute;bottom:248px;left:0;right:0;text-align:center;z-index:21;font-size:19px;font-weight:700;
+  color:#ffd166;text-shadow:0 2px 8px #000}
+
+/* ---------- map ---------- */
+.mapwrap{position:absolute;inset:52px 0 0 0;z-index:10}
+.mapnode{position:absolute;width:47px;height:47px;margin:-23px 0 0 -23px;border-radius:50%;z-index:3;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;
+  background:radial-gradient(circle at 36% 30%,#17566b,#0a2e3d 78%);border:3px solid #2b6a7d;color:#cfe8ec;
+  box-shadow:0 8px 18px rgba(0,0,0,.5)}
+.mapnode small{font-size:7.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;margin-top:-3px}
+.mapnode.done{opacity:.42;border-color:#c99b3f}
+.mapnode.here{border-color:#ffd166;color:#ffd166;box-shadow:0 0 24px rgba(255,209,102,.8)}
+.mapnode.reachable{cursor:pointer;border-color:#ffd166;animation:pulse 1.3s ease-in-out infinite}
+.mapnode.reachable:hover{transform:scale(1.16)}
+.mapnode.boss{width:70px;height:70px;margin:-35px 0 0 -35px;font-size:32px;border-color:#ff7b54;
+  background:radial-gradient(circle at 36% 30%,#6e2417,#33100a 78%)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,209,102,.55)}50%{box-shadow:0 0 0 13px rgba(255,209,102,0)}}
+.maplegend{position:absolute;right:18px;top:70px;z-index:6;padding:13px 17px;font-size:15px;line-height:1.85;color:#dcefe9}
+.maplegend b{color:#ffd166}
+.maphead{position:absolute;left:26px;top:64px;text-align:left;z-index:6;pointer-events:none}
+
+/* ---------- reward / shop / rest / event ---------- */
+.choice-row{display:flex;gap:26px;justify-content:center;margin-top:30px}
+.choice-row .card{margin:0;width:196px;height:276px}
+.choice-row .card .cart{height:96px;font-size:58px}
+.choice-row .card .ctext{font-size:16.5px}
+.choice-row .card .cname{font-size:20px}
+.choice-row .card:hover{transform:translateY(-16px) scale(1.05)!important;margin:0}
+.shopgrid{display:flex;gap:20px;justify-content:center;margin-top:24px;align-items:flex-start}
+.shopitem{text-align:center}
+.shopitem .price{margin-top:10px;font-size:19px;font-weight:800;color:#ffd166}
+.shopitem .card{margin:0}
+.shopitem.sold{opacity:.32;pointer-events:none}
+.shopside{display:flex;flex-direction:column;gap:14px;width:230px}
+.shopside .panel{padding:15px 17px;font-size:15.5px;line-height:1.5;color:#dcefe9}
+.shopside b{color:#ffd166;font-size:17px}
+.eventbox{width:760px;margin:34px auto 0;padding:30px 38px;font-size:19px;line-height:1.6;color:#e8f2f0}
+.eventbox h2{color:#ffd166;font-size:34px;text-align:center;margin-bottom:14px}
+.eventopts{display:flex;flex-direction:column;gap:13px;margin-top:24px}
+.eventopts button{text-align:left;font-size:18px;padding:14px 20px}
+.eventopts small{display:block;color:#9fc6cf;font-size:14.5px;margin-top:3px;font-weight:500}
+.restopts{display:flex;gap:24px;justify-content:center;margin-top:36px}
+.restopt{width:300px;padding:26px 24px;text-align:center;color:#dcefe9;font-size:16.5px;line-height:1.55}
+.restopt .ricon{font-size:56px}
+.restopt h3{color:#ffd166;font-size:25px;margin:8px 0}
+.restopt:hover{border-color:#ffd166;cursor:pointer}
+
+/* ---------- deck viewer / pause / end screens ---------- */
+.deckgrid{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;overflow-y:auto;max-height:520px;padding:8px 30px 20px}
+.deckgrid .card{margin:0;width:150px;height:210px}
+.deckgrid .card:hover{transform:translateY(-8px) scale(1.06)!important;margin:0}
+.endscreen{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;padding-top:84px}
+.endscreen h1{font-size:76px;color:#ffd166;text-shadow:0 4px 0 #7a3a10,0 10px 32px rgba(0,0,0,.7)}
+.endscreen .flavour{font-size:21px;color:#e8f2f0;max-width:720px;text-align:center;line-height:1.55;margin-top:14px;text-shadow:0 2px 8px #000}
+.statgrid{display:flex;gap:16px;margin-top:32px}
+.statgrid div{width:168px;padding:16px 10px;text-align:center}
+.statgrid .snum{display:block;font-size:38px;font-weight:900;color:#ffd166}
+.statgrid .slab{font-size:13.5px;letter-spacing:1.5px;text-transform:uppercase;color:#9fc6cf}
+.pausebox{width:460px;padding:34px 40px;text-align:center}
+.pausebox h2{font-size:40px;color:#ffd166;margin-bottom:20px}
+.pausebox .col{display:flex;flex-direction:column;gap:13px}
+.tooltip{position:absolute;z-index:70;pointer-events:none;width:250px;padding:12px 15px;font-size:14.5px;
+  line-height:1.5;color:#e8f2f0}
+.tooltip b{color:#ffd166;font-size:16px}
